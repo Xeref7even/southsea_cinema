@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
+import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
@@ -45,6 +46,10 @@ void main() {
   });
 
   group('Booking flow widget tests', () {
+    setUp(() {
+      BasketRepository.instance.clear();
+    });
+
     testWidgets('opens a film listing and adds tickets to the order',
         (WidgetTester tester) async {
       useLargeScreen(tester);
@@ -66,6 +71,7 @@ void main() {
         find.text('Added 1 ticket(s) for Interstellar to your order'),
         findsOneWidget,
       );
+      expect(BasketRepository.instance.totalTickets, 1);
     });
   });
 }
