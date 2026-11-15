@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
@@ -13,10 +14,15 @@ void useLargeScreen(WidgetTester tester) {
 }
 
 void main() {
+  setUp(() {
+    rootBundle.clear();
+  });
+
   group('Home page widget tests', () {
     testWidgets('shows the app title and welcome heading',
         (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       expect(find.byType(HomeView), findsOneWidget);
       expect(find.text('Southsea Cinema'), findsOneWidget);
@@ -26,6 +32,7 @@ void main() {
     testWidgets('shows a card for each movie', (WidgetTester tester) async {
       useLargeScreen(tester);
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       expect(find.byType(MovieCard), findsNWidgets(3));
       expect(find.text('Interstellar'), findsOneWidget);
@@ -37,11 +44,44 @@ void main() {
         (WidgetTester tester) async {
       useLargeScreen(tester);
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       expect(
         find.widgetWithText(ElevatedButton, 'Book Tickets'),
         findsNWidgets(3),
       );
+    });
+  });
+
+  group('Home page loading tests', () {
+    testWidgets('shows a loading spinner until the films arrive',
+        (WidgetTester tester) async {
+      useLargeScreen(tester);
+      await tester.pumpWidget(const SouthseaCinemaApp());
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MovieCard), findsNothing);
+
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(MovieCard), findsNWidgets(3));
+    });
+
+    testWidgets('shows an error message if the films cannot load',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: HomeView(moviesAssetPath: 'assets/data/missing.json'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Could not load films. Please try again later.'),
+        findsOneWidget,
+      );
+      expect(find.byType(MovieCard), findsNothing);
     });
   });
 
@@ -54,6 +94,7 @@ void main() {
         (WidgetTester tester) async {
       useLargeScreen(tester);
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       await tester.tap(
         find.widgetWithText(ElevatedButton, 'Book Tickets').first,

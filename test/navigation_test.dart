@@ -9,6 +9,7 @@ void main() {
     testWidgets('drawer shows Home, My Basket and My Settings',
         (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
@@ -20,6 +21,7 @@ void main() {
 
     testWidgets('My Basket opens the basket page', (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
@@ -32,6 +34,7 @@ void main() {
     testWidgets('My Settings opens the settings page',
         (WidgetTester tester) async {
       await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
