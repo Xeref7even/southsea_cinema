@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
 
 void main() {
+  setUp(() {
+    rootBundle.clear();
+  });
+
   group('Navigation drawer tests', () {
     testWidgets('drawer shows Home, My Basket and My Settings',
         (WidgetTester tester) async {
