@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/main.dart';
+import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:southsea_cinema/views/settings_view.dart';
+
+void main() {
+  group('Navigation drawer tests', () {
+    testWidgets('drawer shows Home, My Basket and My Settings',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const SouthseaCinemaApp());
+
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('My Basket'), findsOneWidget);
+      expect(find.text('My Settings'), findsOneWidget);
+    });
+
+    testWidgets('My Basket opens the basket page', (WidgetTester tester) async {
+      await tester.pumpWidget(const SouthseaCinemaApp());
+
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My Basket'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BasketView), findsOneWidget);
+    });
+
+    testWidgets('My Settings opens the settings page',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const SouthseaCinemaApp());
+
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsView), findsOneWidget);
+    });
+  });
+}
