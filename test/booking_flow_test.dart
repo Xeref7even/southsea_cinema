@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void useLargeScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1200, 2000);
@@ -33,10 +35,34 @@ Future<void> openBasket(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> withDatabase(
+  WidgetTester tester,
+  Future<void> Function() action,
+) async {
+  await tester.runAsync(() async {
+    await action();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  });
+  await tester.pump();
+}
+
 void main() {
-  setUp(() {
+  setUp(() async {
     rootBundle.clear();
     BasketRepository.instance.clear();
+    sqfliteFfiInit();
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: CinemaDatabase.instance.createTables,
+      ),
+    );
+    CinemaDatabase.instance.setDatabase(database);
+  });
+
+  tearDown(() async {
+    await CinemaDatabase.instance.close();
   });
 
   group('Booking flow with JSON-loaded films', () {
@@ -65,7 +91,7 @@ void main() {
       expect(BasketRepository.instance.totalTickets, 1);
     });
 
-    testWidgets('checkout clears the basket and shows a confirmation',
+    testWidgets('checkout saves the booking and shows its number',
         (WidgetTester tester) async {
       useLargeScreen(tester);
       await tester.pumpWidget(const SouthseaCinemaApp());
@@ -76,11 +102,18 @@ void main() {
 
       expect(find.text('1 x Road to Ninja: Naruto the Movie'), findsOneWidget);
 
-      await tester.tap(find.text('Checkout'));
-      await tester.pump();
+      await withDatabase(tester, () async {});
+      await withDatabase(tester, () async {
+        await tester.tap(find.text('Checkout'));
+      });
 
-      expect(find.text('Thanks! Your tickets are booked.'), findsOneWidget);
+      expect(
+        find.text('Booking #2001 confirmed! Your tickets are booked.'),
+        findsOneWidget,
+      );
       expect(find.text('Your basket is empty'), findsOneWidget);
+      expect(find.text('Booking #2001'), findsOneWidget);
+      expect(find.text('1 x Road to Ninja: Naruto the Movie'), findsOneWidget);
       expect(BasketRepository.instance.isEmpty, isTrue);
     });
   });
