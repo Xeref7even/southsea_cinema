@@ -53,6 +53,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Widget _buildMovieList() {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -60,7 +61,7 @@ class _HomeViewState extends State<HomeView> {
       return Center(
         child: Text(
           _errorMessage,
-          style: const TextStyle(color: cinemaFontMuted),
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
       );
     }
@@ -74,6 +75,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle),
@@ -82,12 +84,12 @@ class _HomeViewState extends State<HomeView> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
               'Welcome to $appTitle',
               style: TextStyle(
-                color: cinemaFontWhite,
+                color: colors.onSurface,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),

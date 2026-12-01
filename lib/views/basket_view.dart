@@ -108,8 +108,9 @@ class _BasketViewState extends State<BasketView> {
   }
 
   Widget _buildBookingCard(Booking booking) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Card(
-      color: cinemaSurface,
+      color: colors.surface,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -121,26 +122,26 @@ class _BasketViewState extends State<BasketView> {
               children: [
                 Text(
                   'Booking #${booking.bookingNumber}',
-                  style: const TextStyle(
-                    color: cinemaFontWhite,
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   _formatPrice(booking.total),
-                  style: const TextStyle(color: cinemaFontWhite),
+                  style: TextStyle(color: colors.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               booking.summary,
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colors.onSurface),
             ),
             const SizedBox(height: 4),
             Text(
               booking.date,
-              style: const TextStyle(color: cinemaFontMuted, fontSize: 12),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
             ),
           ],
         ),
@@ -149,12 +150,13 @@ class _BasketViewState extends State<BasketView> {
   }
 
   List<Widget> _buildPastBookings() {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     final List<Widget> widgets = [
       const SizedBox(height: 32),
-      const Text(
+      Text(
         'Past Bookings',
         style: TextStyle(
-          color: cinemaFontWhite,
+          color: colors.onSurface,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -164,23 +166,23 @@ class _BasketViewState extends State<BasketView> {
 
     if (_loadingBookings) {
       widgets.add(
-        const Text(
+        Text(
           'Loading past bookings...',
-          style: TextStyle(color: cinemaFontMuted),
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
       );
     } else if (_bookingsError.isNotEmpty) {
       widgets.add(
         Text(
           _bookingsError,
-          style: const TextStyle(color: cinemaFontMuted),
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
       );
     } else if (_pastBookings.isEmpty) {
       widgets.add(
-        const Text(
+        Text(
           'No past bookings yet',
-          style: TextStyle(color: cinemaFontMuted),
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
       );
     } else {
@@ -192,8 +194,9 @@ class _BasketViewState extends State<BasketView> {
   }
 
   Widget _buildItemRow(BasketItem item, int index) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Card(
-      color: cinemaSurface,
+      color: colors.surface,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -205,22 +208,22 @@ class _BasketViewState extends State<BasketView> {
                 children: [
                   Text(
                     '${item.quantity} x ${item.movie.title}',
-                    style: const TextStyle(
-                      color: cinemaFontWhite,
+                    style: TextStyle(
+                      color: colors.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.movie.screeningTime,
-                    style: const TextStyle(color: cinemaFontMuted),
+                    style: TextStyle(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
             Text(
               _formatPrice(item.lineTotal),
-              style: const TextStyle(color: cinemaFontWhite),
+              style: TextStyle(color: colors.onSurface),
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline, color: cinemaBrand),
@@ -240,14 +243,15 @@ class _BasketViewState extends State<BasketView> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     final BasketRepository basket = BasketRepository.instance;
     final List<BasketItem> items = basket.getItems();
 
     final List<Widget> children = [
-      const Text(
+      Text(
         'My Basket',
         style: TextStyle(
-          color: cinemaFontWhite,
+          color: colors.onSurface,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -257,9 +261,9 @@ class _BasketViewState extends State<BasketView> {
 
     if (items.isEmpty) {
       children.add(
-        const Text(
+        Text(
           'Your basket is empty',
-          style: TextStyle(color: cinemaFontMuted),
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
       );
     } else {
@@ -273,9 +277,10 @@ class _BasketViewState extends State<BasketView> {
           children: [
             Text(
               'Total (${basket.totalTickets} ticket(s))',
-              style: cinemaHeaderStyle,
+              style: cinemaHeaderStyle.copyWith(color: colors.onSurface),
             ),
-            Text(_formatPrice(basket.total), style: cinemaHeaderStyle),
+            Text(_formatPrice(basket.total),
+                style: cinemaHeaderStyle.copyWith(color: colors.onSurface)),
           ],
         ),
       );

@@ -4,13 +4,15 @@ import 'package:southsea_cinema/views/settings_view.dart';
 
 void main() {
   group('SettingsView widget tests', () {
-    testWidgets('shows the form fields, switch and save button',
+    testWidgets('shows the form fields, two switches and save button',
         (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: SettingsView()));
 
       expect(find.text('My Settings'), findsOneWidget);
       expect(find.byType(TextField), findsNWidgets(2));
-      expect(find.byType(Switch), findsOneWidget);
+      expect(find.byKey(const Key('newsletterSwitch')), findsOneWidget);
+      expect(find.byKey(const Key('lightModeSwitch')), findsOneWidget);
+      expect(find.text('Light mode'), findsOneWidget);
       expect(find.text('Save Settings'), findsOneWidget);
     });
 
@@ -37,15 +39,49 @@ void main() {
         'sam@example.com',
       );
 
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-      await tester.tap(find.byType(Switch));
+      final Finder newsletter = find.byKey(const Key('newsletterSwitch'));
+      expect(tester.widget<Switch>(newsletter).value, isFalse);
+      await tester.tap(newsletter);
       await tester.pump();
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      expect(tester.widget<Switch>(newsletter).value, isTrue);
 
       await tester.tap(find.text('Save Settings'));
       await tester.pump();
 
       expect(find.text('Settings saved for Sam Lee'), findsOneWidget);
+    });
+
+    testWidgets('light mode switch starts from the current mode',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: SettingsView(lightMode: true)),
+      );
+
+      final Finder lightSwitch = find.byKey(const Key('lightModeSwitch'));
+      expect(tester.widget<SwitchListTile>(lightSwitch).value, isTrue);
+    });
+
+    testWidgets('turning on light mode tells the app straight away',
+        (WidgetTester tester) async {
+      bool? changedTo;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SettingsView(
+            onLightModeChanged: (bool value) {
+              changedTo = value;
+            },
+          ),
+        ),
+      );
+
+      final Finder lightSwitch = find.byKey(const Key('lightModeSwitch'));
+      expect(tester.widget<SwitchListTile>(lightSwitch).value, isFalse);
+
+      await tester.tap(lightSwitch);
+      await tester.pump();
+
+      expect(changedTo, isTrue);
+      expect(tester.widget<SwitchListTile>(lightSwitch).value, isTrue);
     });
   });
 }

@@ -14,8 +14,9 @@ class MovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Card(
-      color: cinemaSurface,
+      color: colors.surface,
       margin: const EdgeInsets.symmetric(
         horizontal: 12,
         vertical: 8,
@@ -41,7 +42,8 @@ class MovieCard extends StatelessWidget {
                     children: [
                       Text(
                         movie.title,
-                        style: cinemaHeaderStyle,
+                        style:
+                            cinemaHeaderStyle.copyWith(color: colors.onSurface),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -63,14 +65,14 @@ class MovieCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             movie.screeningTime,
-                            style: const TextStyle(color: cinemaFontMuted),
+                            style: TextStyle(color: colors.onSurfaceVariant),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       Text(
                         movie.synopsis,
-                        style: const TextStyle(color: cinemaFontMuted),
+                        style: TextStyle(color: colors.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -83,8 +85,8 @@ class MovieCard extends StatelessWidget {
               children: [
                 Text(
                   movie.formattedPrice,
-                  style: const TextStyle(
-                    color: cinemaFontWhite,
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),

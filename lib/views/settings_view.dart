@@ -5,7 +5,14 @@ import 'package:southsea_cinema/widgets/cinema_button.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  final bool lightMode;
+  final ValueChanged<bool>? onLightModeChanged;
+
+  const SettingsView({
+    super.key,
+    this.lightMode = false,
+    this.onLightModeChanged,
+  });
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -15,11 +22,13 @@ class _SettingsViewState extends State<SettingsView> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   bool _receiveNewsletter = false;
+  bool _lightMode = false;
   String _message = '';
 
   @override
   void initState() {
     super.initState();
+    _lightMode = widget.lightMode;
     _nameController = TextEditingController();
     _emailController = TextEditingController();
   }
@@ -49,6 +58,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle),
@@ -59,10 +69,10 @@ class _SettingsViewState extends State<SettingsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'My Settings',
               style: TextStyle(
-                color: cinemaFontWhite,
+                color: colors.onSurface,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -87,12 +97,29 @@ class _SettingsViewState extends State<SettingsView> {
               ),
             ),
             const SizedBox(height: 16),
+            SwitchListTile(
+              key: const Key('lightModeSwitch'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Light mode'),
+              subtitle: const Text('Use a light background instead of dark'),
+              value: _lightMode,
+              onChanged: (bool value) {
+                setState(() {
+                  _lightMode = value;
+                });
+                final ValueChanged<bool>? onChanged = widget.onLightModeChanged;
+                if (onChanged != null) {
+                  onChanged(value);
+                }
+              },
+            ),
             Row(
               children: [
                 const Expanded(
                   child: Text('Receive film news and offers'),
                 ),
                 Switch(
+                  key: const Key('newsletterSwitch'),
                   value: _receiveNewsletter,
                   onChanged: (bool value) {
                     setState(() {
