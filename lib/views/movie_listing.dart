@@ -21,6 +21,7 @@ class _MovieListingState extends State<MovieListing> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text(appTitle),
@@ -50,11 +51,11 @@ class _MovieListingState extends State<MovieListing> {
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(12),
-              color: Colors.black26,
+              color: colors.surface,
               child: Text(
                 '${widget.movie.screeningTime} | ${widget.movie.formattedPrice} per ticket',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: colors.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
