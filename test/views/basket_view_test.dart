@@ -184,5 +184,29 @@ void main() {
       expect(find.text('1 x Film One'), findsOneWidget);
       expect(BasketRepository.instance.totalTickets, 1);
     });
+
+    testWidgets('clear basket empties the basket without saving a booking',
+        (WidgetTester tester) async {
+      BasketRepository.instance.addItem(
+        const BasketItem(movie: testMovie, quantity: 2),
+      );
+      await withDatabase(tester, () async {
+        await tester.pumpWidget(const MaterialApp(home: BasketView()));
+      });
+
+      await tester.tap(find.text('Clear Basket'));
+      await tester.pump();
+
+      expect(find.text('Your basket is empty'), findsOneWidget);
+      expect(find.text('2 x Film One'), findsNothing);
+      expect(BasketRepository.instance.isEmpty, isTrue);
+
+      final List<Booking>? saved = await tester.runAsync<List<Booking>>(
+        () async {
+          return CinemaDatabase.instance.getAllBookings();
+        },
+      );
+      expect(saved, isEmpty);
+    });
   });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -68,5 +70,26 @@ void main() {
       buildBooking(2005, '1 x Interstellar', 9.50),
     );
     expect(await CinemaDatabase.instance.getNextBookingNumber(), 2006);
+  });
+
+  test('opening the database file for the first time adds sample bookings',
+      () async {
+    await CinemaDatabase.instance.close();
+    sqflite.databaseFactory = databaseFactoryFfiNoIsolate;
+    final String folder = await sqflite.getDatabasesPath();
+    final String filePath = join(folder, 'cinema_data.db');
+    await sqflite.deleteDatabase(filePath);
+
+    final List<Booking> bookings =
+        await CinemaDatabase.instance.getAllBookings();
+    expect(bookings.length, 3);
+    expect(bookings[0].bookingNumber, 2003);
+    expect(bookings[0].summary, '2 x Interstellar');
+    expect(bookings[1].bookingNumber, 2002);
+    expect(bookings[2].bookingNumber, 2001);
+    expect(await CinemaDatabase.instance.getNextBookingNumber(), 2004);
+
+    await CinemaDatabase.instance.close();
+    await sqflite.deleteDatabase(filePath);
   });
 }

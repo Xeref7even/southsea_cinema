@@ -105,4 +105,24 @@ void main() {
       expect(await savedLightMode(tester), isFalse);
     });
   });
+
+  group('buildApp', () {
+    test('builds the cinema app on Android', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        expect(buildApp(), isA<SouthseaCinemaApp>());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    test('builds the unsupported screen on other platforms', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        expect(buildApp(), isA<UnsupportedPlatformApp>());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  });
 }

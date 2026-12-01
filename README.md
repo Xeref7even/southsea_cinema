@@ -68,6 +68,20 @@ itself does need an Android emulator or device.
 To measure test coverage, run `flutter test --coverage`. The report is
 written to `coverage/lcov.info`.
 
+### Test coverage
+
+Measured with `flutter test --coverage`:
+
+- Starting coverage: 95.9% (493 of 514 lines).
+- Final coverage: 99.6% (516 of 518 lines).
+
+The tests added to close the gap cover opening the real database file
+with its sample bookings, choosing which app to start on each platform,
+picking a ticket quantity, the Clear Basket button and closing the
+navigation drawer. The only lines left untested are the two in `main()`,
+which just calls `runApp(buildApp())`; the choice it makes is tested
+through `buildApp()`.
+
 ## Project structure
 
 - `lib/models/` holds the data classes: `Movie`, `BasketItem`, `Booking`

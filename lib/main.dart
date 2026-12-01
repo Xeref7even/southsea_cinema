@@ -18,12 +18,16 @@ bool isSupportedPlatform() {
   return false;
 }
 
-void main() {
+// Picks the real app on Android and the message screen everywhere else.
+Widget buildApp() {
   if (isSupportedPlatform()) {
-    runApp(const SouthseaCinemaApp());
-  } else {
-    runApp(const UnsupportedPlatformApp());
+    return const SouthseaCinemaApp();
   }
+  return const UnsupportedPlatformApp();
+}
+
+void main() {
+  runApp(buildApp());
 }
 
 class UnsupportedPlatformApp extends StatelessWidget {

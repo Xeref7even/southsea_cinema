@@ -48,5 +48,21 @@ void main() {
 
       expect(find.byType(SettingsView), findsOneWidget);
     });
+
+    testWidgets('the close button shuts the drawer',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(const SouthseaCinemaApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      expect(find.byType(Drawer), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Drawer), findsNothing);
+      expect(find.text('Welcome to Southsea Cinema'), findsOneWidget);
+    });
   });
 }
