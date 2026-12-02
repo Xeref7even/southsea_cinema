@@ -5,6 +5,9 @@ const String appTitle = 'Southsea Cinema';
 // Key used to save the light or dark mode choice on the device.
 const String prefLightMode = 'light_mode';
 
+// Added once to every booking at checkout.
+const double serviceCharge = 1.00;
+
 const Color cinemaBrand = Color(0xFF55BEDE);
 const Color cinemaBrandLight = Color(0xFF7FCEE6);
 const Color cinemaBrandDark = Color(0xFF3FB5D9);

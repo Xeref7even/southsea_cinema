@@ -68,6 +68,10 @@ void main() {
       expect(find.text('2 x Film One'), findsOneWidget);
       expect(find.text('Total (2 ticket(s))'), findsOneWidget);
       expect(find.text('£19.00'), findsNWidgets(2));
+      expect(find.text('Service charge'), findsOneWidget);
+      expect(find.text('£1.00'), findsOneWidget);
+      expect(find.text('Total to pay'), findsOneWidget);
+      expect(find.text('£20.00'), findsOneWidget);
       expect(find.text('Checkout'), findsOneWidget);
     });
 
@@ -112,10 +116,17 @@ void main() {
       expect(saved!.length, 1);
       expect(saved[0].bookingNumber, 2001);
       expect(saved[0].summary, '2 x Film One');
-      expect(saved[0].total, 19.00);
+      expect(saved[0].total, 20.00);
+      expect(saved[0].items.length, 1);
+      expect(saved[0].items[0].movieTitle, 'Film One');
+      expect(saved[0].items[0].unitPrice, 9.50);
+      expect(saved[0].items[0].quantity, 2);
 
       expect(find.text('Booking #2001'), findsOneWidget);
       expect(find.text('2 x Film One'), findsOneWidget);
+      expect(find.text('£9.50 each = £19.00'), findsOneWidget);
+      expect(find.text('Service charge'), findsOneWidget);
+      expect(find.text('£20.00'), findsOneWidget);
     });
 
     testWidgets('shows a message when there are no past bookings',

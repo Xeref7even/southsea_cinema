@@ -3,6 +3,7 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/cinema_button.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
@@ -75,8 +76,19 @@ class _BasketViewState extends State<BasketView> {
 
   Future<void> _checkout(BasketRepository basket) async {
     final String summary = _buildSummary(basket.getItems());
-    final double total = basket.total;
+    final double total = basket.total + serviceCharge;
     final String date = _formatDate(DateTime.now());
+    final List<BookingItem> items = [];
+    for (final BasketItem item in basket.getItems()) {
+      items.add(
+        BookingItem(
+          movieId: item.movie.id,
+          movieTitle: item.movie.title,
+          unitPrice: item.movie.ticketPrice,
+          quantity: item.quantity,
+        ),
+      );
+    }
 
     try {
       final CinemaDatabase database = CinemaDatabase.instance;
@@ -86,6 +98,7 @@ class _BasketViewState extends State<BasketView> {
         summary: summary,
         total: total,
         date: date,
+        items: items,
       );
       await database.insertBooking(booking);
       basket.clear();
@@ -105,6 +118,59 @@ class _BasketViewState extends State<BasketView> {
         _message = 'Could not save your booking: $error';
       });
     }
+  }
+
+  // Bookings saved before version 2 have no items, so they keep their
+  // one-line summary. Newer bookings list each item and the service charge.
+  List<Widget> _buildBookingDetails(Booking booking) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    if (booking.items.isEmpty) {
+      return [
+        Text(
+          booking.summary,
+          style: TextStyle(color: colors.onSurface),
+        ),
+      ];
+    }
+    final List<Widget> rows = [];
+    double itemsTotal = 0;
+    for (final BookingItem item in booking.items) {
+      itemsTotal += item.lineTotal;
+      rows.add(
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${item.quantity} x ${item.movieTitle}',
+                style: TextStyle(color: colors.onSurface),
+              ),
+            ),
+            Text(
+              '${_formatPrice(item.unitPrice)} each = '
+              '${_formatPrice(item.lineTotal)}',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      );
+    }
+    rows.add(
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Service charge',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ),
+          Text(
+            _formatPrice(booking.total - itemsTotal),
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+    return rows;
   }
 
   Widget _buildBookingCard(Booking booking) {
@@ -134,10 +200,7 @@ class _BasketViewState extends State<BasketView> {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              booking.summary,
-              style: TextStyle(color: colors.onSurface),
-            ),
+            ..._buildBookingDetails(booking),
             const SizedBox(height: 4),
             Text(
               booking.date,
@@ -281,6 +344,38 @@ class _BasketViewState extends State<BasketView> {
             ),
             Text(_formatPrice(basket.total),
                 style: cinemaHeaderStyle.copyWith(color: colors.onSurface)),
+          ],
+        ),
+      );
+      children.add(const SizedBox(height: 8));
+      children.add(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Service charge',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+            Text(
+              _formatPrice(serviceCharge),
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      );
+      children.add(const SizedBox(height: 8));
+      children.add(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Total to pay',
+              style: cinemaHeaderStyle.copyWith(color: colors.onSurface),
+            ),
+            Text(
+              _formatPrice(basket.total + serviceCharge),
+              style: cinemaHeaderStyle.copyWith(color: colors.onSurface),
+            ),
           ],
         ),
       );

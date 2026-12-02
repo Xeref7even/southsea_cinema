@@ -1,5 +1,6 @@
 import 'package:path/path.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 import 'package:sqflite/sqflite.dart';
 
 class CinemaDatabase {
@@ -8,6 +9,9 @@ class CinemaDatabase {
   static final CinemaDatabase instance = CinemaDatabase._internal();
 
   static const int firstBookingNumber = 2001;
+
+  // Version 2 added the booking_items table.
+  static const int databaseVersion = 2;
 
   static Database? _database;
 
@@ -30,13 +34,26 @@ class CinemaDatabase {
     final String filePath = join(folder, fileName);
     final Database db = await openDatabase(
       filePath,
-      version: 1,
+      version: databaseVersion,
+      onConfigure: configureDatabase,
       onCreate: _createDB,
+      onUpgrade: upgradeDatabase,
     );
     return db;
   }
 
+  // Foreign keys are off by default in SQLite, so turn them on for every
+  // connection.
+  Future<void> configureDatabase(Database db) async {
+    await db.execute('PRAGMA foreign_keys = ON');
+  }
+
   Future<void> createTables(Database db, int version) async {
+    await _createBookingsTable(db);
+    await _createBookingItemsTable(db);
+  }
+
+  Future<void> _createBookingsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS bookings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,6 +63,32 @@ class CinemaDatabase {
         date TEXT NOT NULL
       )
     ''');
+  }
+
+  Future<void> _createBookingItemsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS booking_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        booking_id INTEGER NOT NULL,
+        movie_id TEXT NOT NULL,
+        movie_title TEXT NOT NULL,
+        unit_price REAL NOT NULL CHECK (unit_price >= 0),
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  // Runs when a phone already has an older database. It only adds what is
+  // missing, so saved bookings are kept.
+  Future<void> upgradeDatabase(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await _createBookingItemsTable(db);
+    }
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -70,10 +113,33 @@ class CinemaDatabase {
     });
   }
 
+  // Saves the booking and its items together. If any item fails, the
+  // transaction is rolled back and nothing is saved.
   Future<int> insertBooking(Booking booking) async {
     final Database db = await database;
-    final int id = await db.insert('bookings', booking.toMap());
+    final int id = await db.transaction<int>((Transaction txn) async {
+      final int bookingId = await txn.insert('bookings', booking.toMap());
+      for (final BookingItem item in booking.items) {
+        await txn.insert('booking_items', item.toMap(bookingId));
+      }
+      return bookingId;
+    });
     return id;
+  }
+
+  Future<List<BookingItem>> getItemsForBooking(int bookingId) async {
+    final Database db = await database;
+    final List<Map<String, Object?>> records = await db.query(
+      'booking_items',
+      where: 'booking_id = ?',
+      whereArgs: [bookingId],
+      orderBy: 'id ASC',
+    );
+    final List<BookingItem> items = [];
+    for (final Map<String, Object?> row in records) {
+      items.add(BookingItem.fromMap(row));
+    }
+    return items;
   }
 
   Future<List<Booking>> getAllBookings() async {
@@ -84,7 +150,9 @@ class CinemaDatabase {
     );
     final List<Booking> bookings = [];
     for (final Map<String, Object?> row in records) {
-      bookings.add(Booking.fromMap(row));
+      final int bookingId = row['id'] as int;
+      final List<BookingItem> items = await getItemsForBooking(bookingId);
+      bookings.add(Booking.fromMap(row, items: items));
     }
     return bookings;
   }

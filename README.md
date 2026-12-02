@@ -27,13 +27,19 @@ up for Android only.
 - **Film page:** each film has its own page with the full synopsis, the
   price per ticket and a dropdown to choose 1 to 5 tickets.
 - **Basket:** lists each film added with its quantity and line price,
-  the total number of tickets and the total cost. Items can be removed
-  one at a time, or the whole basket can be cleared.
+  the total number of tickets, a £1.00 service charge and the total to
+  pay. Items can be removed one at a time, or the whole basket can be
+  cleared.
 - **Checkout and bookings:** checking out saves the basket as a numbered
-  booking (starting from #2001) in a SQLite database, then empties the
-  basket. If saving fails, the basket is kept and an error is shown.
+  booking (starting from #2001) in a SQLite database, with each film saved
+  as its own item row, then empties the basket. The booking and its items
+  are saved in one transaction, so if anything fails nothing is saved, the
+  basket is kept and an error is shown.
 - **Past bookings:** every saved booking is listed under the basket,
-  newest first, with its number, items, total and date.
+  newest first, with its number, total and date. Each item is listed with
+  its quantity, price per ticket and line total, followed by the service
+  charge. Bookings saved before items were added keep their one-line
+  summary.
 - **Profile:** the settings page has a form for a name and email address
   and a switch for film news and offers.
 - **Light and dark mode:** a switch on the settings page changes the whole
@@ -137,19 +143,45 @@ the app closes. Only completed bookings are saved.
 ### Bookings
 
 Bookings are saved in a SQLite database called `cinema_data.db` on the
-device. It has one table, `bookings`:
+device. It has two tables. Each booking is one row in `bookings`:
 
 | Column           | Type    | Notes                          |
 | ---------------- | ------- | ------------------------------ |
 | `id`             | INTEGER | Primary key, set automatically |
 | `booking_number` | INTEGER | Shown to the customer          |
 | `summary`        | TEXT    | For example "2 x Interstellar" |
-| `total`          | REAL    | Total price in pounds          |
+| `total`          | REAL    | Total paid, incl. service      |
 | `date`           | TEXT    | Format `dd/mm/yyyy hh:mm`      |
+
+Each film in a booking is one row in `booking_items`, so one booking can
+have many items:
+
+| Column        | Type    | Notes                                  |
+| ------------- | ------- | -------------------------------------- |
+| `id`          | INTEGER | Primary key, set automatically         |
+| `booking_id`  | INTEGER | Foreign key to `bookings(id)`          |
+| `movie_id`    | TEXT    | The film's id when it was booked       |
+| `movie_title` | TEXT    | The film's title when it was booked    |
+| `unit_price`  | REAL    | Price per ticket, must be 0 or more    |
+| `quantity`    | INTEGER | Number of tickets, must be more than 0 |
+
+The title and price are copied into each item, so past bookings do not
+change if the film list changes later. Foreign keys are turned on for
+every connection with `PRAGMA foreign_keys = ON`, so an item cannot point
+at a booking that does not exist. A booking and its items are saved in
+one transaction: if any item fails, the whole booking is rolled back.
 
 When the database is created for the first time, three sample bookings
 (#2001 to #2003) are added so the Past Bookings list is not empty. Each
 new booking gets the highest booking number so far plus one.
+
+### Database versions and migration
+
+The first version of the app only had the `bookings` table. The database
+is now version 2. When the app opens a version 1 database that is already
+on a phone, `onUpgrade` adds the `booking_items` table and leaves the
+existing bookings alone, so nobody loses their past bookings. A brand-new
+install runs `onCreate` instead, which creates both tables.
 
 ### Light or dark mode
 
@@ -170,6 +202,7 @@ lib/
     movie.dart         A film, with JSON conversion
     basket_item.dart   A film and a ticket quantity in the basket
     booking.dart       A saved booking, with database map conversion
+    booking_item.dart  One film in a saved booking
     user_settings.dart The profile form values
   repositories/
     movie_repository.dart   Loads the films from the JSON file
@@ -210,8 +243,10 @@ The tests cover:
 - **Repositories:** loading the films and adding, removing and totalling
   basket items.
 - **Database:** saving bookings, reading them newest first, working out
-  the next booking number, and adding the sample bookings to a new
-  database file.
+  the next booking number, adding the sample bookings to a new database
+  file, saving a booking and its items in one transaction, rolling back
+  when an item fails, the foreign key, and upgrading a version 1 database
+  without losing its bookings.
 - **Pages:** the film list, loading and error states, the film page and
   ticket dropdown, the basket, checkout, past bookings, a failed save
   keeping the basket, the settings form and the light mode switch.
@@ -276,4 +311,5 @@ makes at least one test fail.
 - The profile form is not saved yet.
 - Films and screening times come from a bundled file, so they cannot be
   updated without a new version of the app.
-- Each booking is stored as a one-line summary, not as separate items.
+- Bookings made before version 2 have no item rows, so they only show
+  their one-line summary.

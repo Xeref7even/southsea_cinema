@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 
 void main() {
   const Booking booking = Booking(
@@ -42,5 +43,23 @@ void main() {
     final Booking restored = Booking.fromMap(row);
     expect(restored.total, 8.0);
     expect(restored.total, isA<double>());
+  });
+
+  test('A booking keeps the items it is given and starts with none', () {
+    expect(booking.items, isEmpty);
+
+    const BookingItem item = BookingItem(
+      movieId: 'interstellar',
+      movieTitle: 'Interstellar',
+      unitPrice: 9.50,
+      quantity: 2,
+    );
+    final Booking restored = Booking.fromMap(
+      booking.toMap(),
+      items: const [item],
+    );
+    expect(restored.items.length, 1);
+    expect(restored.items[0].movieTitle, 'Interstellar');
+    expect(restored.toMap().containsKey('items'), isFalse);
   });
 }
